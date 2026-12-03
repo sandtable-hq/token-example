@@ -1,0 +1,35 @@
+{
+  "lockVersion": 1,
+  "sandtable": "0.0.0",
+  "stack": {
+    "id": "splice-0.10.3",
+    "manifest": "75e531ea7953489ff8e1367dec8fe668140a8839f89e35acf38c70bf9ea3d5ac"
+  },
+  "images": {},
+  "portBlocks": {
+    "global": 0,
+    "registry": 1,
+    "wallet-a": 2,
+    "wallet-b": 3
+  },
+  "dars": {
+    "dars/openzeppelin-token-cip112-v1-0.1.0.dar": {
+      "sha256": "69a7053f7581d14577528ebcb2f5107c4836540bdc9b7d5258bf2a3cb401bbe2",
+      "mainPackageId": "28a7ffb2c4364d94bb2653abc3f8937f75ebea7685be91017dabe42d58e40ccc"
+    }
+  },
+  "appSpecs": {
+    "registry": {
+      "source": "registry/sandtable.app.json",
+      "sha256": "73d98b0fd212e4716bf55567b51c6fbc55fd044892f557831910630b6b8ddf83"
+    },
+    "wallet-a": {
+      "source": "wallet-a/sandtable.app.json",
+      "sha256": "d7aaadda305019eaca32f41f93b4cad3946038f1bf1e52dcd4aff34e212decad"
+    },
+    "wallet-b": {
+      "source": "wallet-b/sandtable.app.json",
+      "sha256": "ee453b8f4e60263b64329dfde843db3adeda1a585055864a2ad3982a2e898ab2"
+    }
+  }
+}

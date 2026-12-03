@@ -1,0 +1,37 @@
+{
+  "apiVersion": "sandtable-app/v1",
+  "app": "registry",
+  "title": "Token registry",
+  "synchronizer": "global",
+  "validators": [
+    {
+      "id": "registry"
+    }
+  ],
+  "seed": {
+    "parties": [
+      {
+        "alias": "registry-admin",
+        "on": "registry"
+      }
+    ],
+    "users": [
+      {
+        "id": "registry-app",
+        "on": "registry",
+        "rights": [
+          {
+            "actAs": "registry-admin"
+          }
+        ],
+        "primaryParty": "registry-admin"
+      }
+    ],
+    "dars": [
+      {
+        "path": "../dars/openzeppelin-token-cip112-v1-0.1.0.dar",
+        "on": ["registry"]
+      }
+    ]
+  }
+}

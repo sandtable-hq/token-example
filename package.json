@@ -1,0 +1,26 @@
+{
+  "name": "token-example",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A token registry and two wallet providers on a local Canton network with Sandtable: OpenZeppelin's CIP-112 token, issued by one app and held in two others.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dar": "node scripts/build-dar.ts ../canton-contracts",
+    "config": "sandtable env --template scripts/config.json.tmpl --out scripts/config.json",
+    "setup": "node scripts/setup.ts",
+    "transfer": "node scripts/transfer.ts",
+    "balances": "node scripts/balances.ts",
+    "backend": "node registry/backend/server.ts",
+    "ui": "vite registry/ui",
+    "ui:build": "vite build registry/ui"
+  },
+  "dependencies": {
+    "@canton-network/dapp-sdk": "1.10.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vite": "8.3.8"
+  }
+}

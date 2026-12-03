@@ -1,0 +1,51 @@
+{
+  "apiVersion": "sandtable-app/v1",
+  "app": "wallet-a",
+  "title": "Wallet A",
+  "synchronizer": "global",
+  "validators": [
+    {
+      "id": "wallet-a"
+    }
+  ],
+  "seed": {
+    "parties": [
+      {
+        "alias": "alice",
+        "on": "wallet-a"
+      },
+      {
+        "alias": "bob",
+        "on": "wallet-a"
+      }
+    ],
+    "users": [
+      {
+        "id": "alice-app",
+        "on": "wallet-a",
+        "rights": [
+          {
+            "actAs": "alice"
+          }
+        ],
+        "primaryParty": "alice"
+      },
+      {
+        "id": "bob-app",
+        "on": "wallet-a",
+        "rights": [
+          {
+            "actAs": "bob"
+          }
+        ],
+        "primaryParty": "bob"
+      }
+    ],
+    "dars": [
+      {
+        "path": "../dars/openzeppelin-token-cip112-v1-0.1.0.dar",
+        "on": ["wallet-a"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "registry": {
+    "app": "registry",
+    "jsonApi": "{{ units.registry.endpoints.json-api }}",
+    "user": "registry-app",
+    "token": "{{ token registry registry-app }}",
+    "party": "{{ apps.registry.parties.registry-admin }}"
+  },
+  "accounts": {
+    "alice": {
+      "app": "wallet-a",
+      "jsonApi": "{{ units.wallet-a.endpoints.json-api }}",
+      "user": "alice-app",
+      "token": "{{ token wallet-a alice-app }}",
+      "party": "{{ apps.wallet-a.parties.alice }}"
+    },
+    "bob": {
+      "app": "wallet-a",
+      "jsonApi": "{{ units.wallet-a.endpoints.json-api }}",
+      "user": "bob-app",
+      "token": "{{ token wallet-a bob-app }}",
+      "party": "{{ apps.wallet-a.parties.bob }}"
+    },
+    "carol": {
+      "app": "wallet-b",
+      "jsonApi": "{{ units.wallet-b.endpoints.json-api }}",
+      "user": "carol-app",
+      "token": "{{ token wallet-b carol-app }}",
+      "party": "{{ apps.wallet-b.parties.carol }}"
+    },
+    "dave": {
+      "app": "wallet-b",
+      "jsonApi": "{{ units.wallet-b.endpoints.json-api }}",
+      "user": "dave-app",
+      "token": "{{ token wallet-b dave-app }}",
+      "party": "{{ apps.wallet-b.parties.dave }}"
+    }
+  }
+}

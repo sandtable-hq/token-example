@@ -1,0 +1,14 @@
+# Sandtable's state for this network, and the downloads it checks
+.sandtable/
+
+# Written by `sandtable env --template`: it holds tokens
+scripts/config.json
+
+# The token's DAR, built from source by scripts/build-dar.ts
+dars/*.dar
+
+# Packages
+node_modules/
+
+# The registry UI's build
+registry/ui/dist/

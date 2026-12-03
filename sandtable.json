@@ -1,0 +1,17 @@
+{
+  "apiVersion": "sandtable/v2",
+  "name": "tokens",
+  "stack": "splice-0.10.3",
+  "runtime": {
+    "layout": "shared",
+    "portBase": 22000
+  },
+  "synchronizer": {
+    "id": "global"
+  },
+  "apps": [
+    { "path": "registry/sandtable.app.json" },
+    { "path": "wallet-a/sandtable.app.json" },
+    { "path": "wallet-b/sandtable.app.json" }
+  ]
+}
