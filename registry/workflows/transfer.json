@@ -1,0 +1,76 @@
+{
+  "apiVersion": "sandtable-workflow/v1",
+  "id": "transfer",
+  "title": "Send DEMO",
+  "summary": "A holder sends DEMO to another holder in two steps: the registry locks the amount in a transfer instruction, and the receiver accepts it, rejects it, or the sender takes it back.",
+  "roles": [
+    { "id": "registry", "title": "Registry", "party": "registry-admin" },
+    { "id": "sender", "title": "Sender" },
+    { "id": "receiver", "title": "Receiver" }
+  ],
+  "steps": [
+    {
+      "id": "send",
+      "title": "Sender sends",
+      "summary": "The sender's wallet exercises the transfer factory on the registry's rules contract, which the registry discloses. The sender's holdings that cover the amount are locked, and a pending transfer instruction is created for the receiver.",
+      "actor": "sender",
+      "exercise": {
+        "interface": "#splice-api-token-transfer-instruction-v2:Splice.Api.Token.TransferInstructionV2:TransferFactory",
+        "choice": "TransferFactory_Transfer"
+      },
+      "disclosed": [{ "contract": "TokenRules, the transfer factory", "from": "registry" }],
+      "visibleTo": ["sender", "receiver", "registry"],
+      "where": [{ "field": "transfer.receiver.id", "equals": "" }],
+      "next": ["accept", "rejected", "withdrawn"]
+    },
+    {
+      "id": "accept",
+      "title": "Receiver accepts",
+      "summary": "The receiver's wallet accepts the instruction, with the locked funding the registry discloses. The locked holdings are spent, and the receiver gets a holding of the amount.",
+      "actor": "receiver",
+      "exercise": {
+        "interface": "#splice-api-token-transfer-instruction-v2:Splice.Api.Token.TransferInstructionV2:TransferInstruction",
+        "choice": "TransferInstruction_Accept"
+      },
+      "disclosed": [{ "contract": "The locked funding", "from": "registry" }],
+      "visibleTo": ["receiver", "sender", "registry"],
+      "next": ["received"]
+    },
+    {
+      "id": "received",
+      "title": "Received",
+      "summary": "The receiver holds the DEMO, and the sender holds any change from the locked holdings.",
+      "outcome": "success"
+    },
+    {
+      "id": "rejected",
+      "title": "Rejected",
+      "summary": "The receiver refused the DEMO, and the locked holdings are the sender's again.",
+      "outcome": "other",
+      "reachedBy": [
+        {
+          "actor": "receiver",
+          "exercise": {
+            "interface": "#splice-api-token-transfer-instruction-v2:Splice.Api.Token.TransferInstructionV2:TransferInstruction",
+            "choice": "TransferInstruction_Reject"
+          }
+        }
+      ]
+    },
+    {
+      "id": "withdrawn",
+      "title": "Withdrawn",
+      "summary": "The sender took the DEMO back before the receiver answered, and the locked holdings are the sender's again.",
+      "outcome": "other",
+      "reachedBy": [
+        {
+          "actor": "sender",
+          "exercise": {
+            "interface": "#splice-api-token-transfer-instruction-v2:Splice.Api.Token.TransferInstructionV2:TransferInstruction",
+            "choice": "TransferInstruction_Withdraw"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -49,7 +49,7 @@ run(async () => {
   try {
     inputs = pickInputs(await holdingsOf(from, registry.party), amount);
   } catch (error) {
-    throw new Error(`${fromName} holds ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`${fromName} holds ${error instanceof Error ? error.message : String(error)}`, { cause: error });
   }
   await exercise(from, {
     templateId: TRANSFER_FACTORY,

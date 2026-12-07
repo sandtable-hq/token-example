@@ -33,5 +33,6 @@
         "on": ["registry"]
       }
     ]
-  }
+  },
+  "workflows": [{ "path": "./workflows/transfer.json" }, { "path": "./workflows/mint.json" }, { "path": "./workflows/burn.json" }]
 }

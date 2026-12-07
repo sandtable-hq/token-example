@@ -1,6 +1,7 @@
 # Token example
 
-A token registry and two wallet providers on a local Canton network, run with Sandtable. The
+A token registry and two wallet providers on a local Canton network, run with
+[Sandtable](https://github.com/sandtable-hq/sandtable). The
 registry issues a token built on OpenZeppelin's CIP-112 implementation, `openzeppelin-token-cip112-v1`
 (Token Standard V2), and the two wallets' parties hold it and send it to each other, within a wallet
 and across wallets.
@@ -20,17 +21,19 @@ primary party, so Sandtable's CIP-103 wallet offers them as accounts too.
 
 ## What you need
 
-- Sandtable, as its `sandtable` command, and Node 22.18 or newer.
+- Node 22.18 or newer, and Sandtable: `npm install -g @sandtable-hq/sandtable`.
 - Docker with about 5 GB of memory for the network: an SV and three validators.
 - To build the token's DAR, until OpenZeppelin publishes releases: dpm and Java 21, and a checkout of
   https://github.com/OpenZeppelin/canton-contracts.
 
 ## Run it
 
-Build the token's DAR into `dars/`, from a checkout of OpenZeppelin's library next to this folder:
+Build the token's DAR into `dars/`, from a checkout of OpenZeppelin's library next to this folder, at
+the commit this example is tested with:
 
 ```sh
 git clone https://github.com/OpenZeppelin/canton-contracts.git ../canton-contracts
+git -C ../canton-contracts checkout d0ba6063a492d032a77d7aabd2a55b0c92cac550
 (cd ../canton-contracts && dpm install)   # the Daml SDK the library pins, once
 node scripts/build-dar.ts ../canton-contracts
 ```
@@ -133,6 +136,9 @@ http://127.0.0.1:5300 and passes the API to the backend, which must be running.
 - **The app filter**: with only Wallet B, alice to bob is gone, and alice to carol stays.
 - **Privacy**: open alice to bob, and see that Wallet B's validator holds nothing of it.
 - **Connect**: the endpoints grouped by app, and each app's parties under its id.
+- **Workflows**: the registry's three workflows, Send DEMO, Mint DEMO, and Burn DEMO, each drawn as
+  its steps and how it ends, with who acts in each step and who is expected to see it. In **Ledger,
+  Live**, the **Workflow** column names the step each transaction is.
 
 ## How it works
 
@@ -145,41 +151,17 @@ http://127.0.0.1:5300 and passes the API to the backend, which must be running.
   disclosures over that API.
 - `scripts/setup.ts`: `TokenRules`, then `TokenRules_OfferMint` per account, accepted from each
   account's own validator with `TransferInstruction_Accept`.
+- `registry/workflows/`: the specs of the registry's workflows, which `registry/sandtable.app.json`
+  lists. Sandtable draws them and matches each transaction to its step.
 - `scripts/transfer.ts`: the sender's wallet exercises `TransferFactory_Transfer` on the rules
   contract, which locks the funding and creates a pending instruction, and the receiver's wallet
   accepts it with that funding disclosed. Each user acts only as its own party, so every transfer
   takes the two steps, within a wallet too.
 
-## Checked so far
-
-- 2026-12-02, on a `dpm sandbox` (Canton 3.5.15, one participant, no auth): setup, the three transfers,
-  a pending one, balances, setup run again, and the errors for an unknown account and too large an
-  amount. A sandbox hosts every party on one participant, so it proves the commands, the values, and
-  the disclosures, not who sees what.
-- `sandtable check .`, with the DAR built from source by `scripts/build-dar.ts`: three apps, an SV and three validators, five parties, five users, one DAR.
-- 2026-12-02, on the Sandtable network `tokens` (an SV and three validators), with the rules contract
-  and holdings already created: `scripts/balances.ts`, and the registry's app through the backend.
-  alice accepted a mint offer; alice sent 25 to carol, on Wallet B's validator, and carol accepted it
-  with the funding the registry disclosed; alice asked to burn 5 and the admin burned it; the admin
-  offered 10 to bob and withdrew the offer; bob sent 3 to dave and withdrew it; bob sent 2 and dave
-  rejected it. The registry API answered the metadata, the factory for an offer, a burn, and a
-  self-transfer, the three choice contexts, and 404 for an unknown instrument and instruction.
-- The registry's app with a wallet: the dApp SDK loads, finds Sandtable's wallet, and opens the
-  wallet's window for the approval. Approving the connection, and a transaction sent through the
-  wallet, are not tried yet.
-
-### Still to check on Sandtable
-
-1. `sandtable start .` brings up the SV and three validators, and uploads the DAR to all three.
-2. `node scripts/setup.ts` prints the rules contract, four offers, and four accepts.
-3. `node scripts/balances.ts` shows 1000.00 available for each account.
-4. The transfers print their accepts, and balances add up to 4000.
-5. In Sandtable: the outlines, the Apps column, the app filter, and the privacy view, as above.
-
 ## When OpenZeppelin publishes
 
 The three app specs can name the DAR by the release's URL and sha256 instead of `../dars/...`, and the
-build step goes away:
+build step and the pinned commit go away:
 
 ```json
 {
@@ -188,3 +170,7 @@ build step goes away:
   "on": ["registry"]
 }
 ```
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

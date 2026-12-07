@@ -112,7 +112,7 @@ async function walletPort(sdk: Sdk): Promise<Port> {
       try {
         return unwrap(await sdk.ledgerApi({ requestMethod, resource, ...(body === undefined ? {} : { body: body as Record<string, unknown> }) }));
       } catch (error) {
-        throw new Error(messageOf(error));
+        throw new Error(messageOf(error), { cause: error });
       }
     },
     async execute(commands, disclosedContracts) {
@@ -120,7 +120,7 @@ async function walletPort(sdk: Sdk): Promise<Port> {
         const result = await sdk.prepareExecuteAndWait({ commands: commands as never, actAs: [primary.partyId], disclosedContracts: [...disclosedContracts] });
         return result.tx.payload.updateId;
       } catch (error) {
-        throw new Error(messageOf(error));
+        throw new Error(messageOf(error), { cause: error });
       }
     },
     async disconnect() {

@@ -1,0 +1,74 @@
+{
+  "apiVersion": "sandtable-workflow/v1",
+  "id": "burn",
+  "title": "Burn DEMO",
+  "summary": "A holder asks the registry to burn DEMO by sending it to the token standard's burn account, and the registry confirms the burn, rejects it, or the holder takes the request back.",
+  "roles": [
+    { "id": "registry", "title": "Registry", "party": "registry-admin" },
+    { "id": "holder", "title": "Holder" }
+  ],
+  "steps": [
+    {
+      "id": "request",
+      "title": "Holder asks to burn",
+      "summary": "The holder's wallet exercises the transfer factory with the burn account as the receiver, on the registry's rules contract, which the registry discloses. The holdings that cover the amount are locked, and a pending instruction waits for the registry.",
+      "actor": "holder",
+      "exercise": {
+        "interface": "#splice-api-token-transfer-instruction-v2:Splice.Api.Token.TransferInstructionV2:TransferFactory",
+        "choice": "TransferFactory_Transfer"
+      },
+      "disclosed": [{ "contract": "TokenRules, the transfer factory", "from": "registry" }],
+      "visibleTo": ["holder", "registry"],
+      "where": [{ "field": "transfer.receiver.id", "equals": "cip-112/burn" }],
+      "next": ["confirm", "rejected", "withdrawn"]
+    },
+    {
+      "id": "confirm",
+      "title": "Registry confirms",
+      "summary": "The registry admin accepts the instruction for the burn account from its own validator, which sees the locked holdings itself. The holdings are spent, and the supply shrinks by the amount.",
+      "actor": "registry",
+      "exercise": {
+        "interface": "#splice-api-token-transfer-instruction-v2:Splice.Api.Token.TransferInstructionV2:TransferInstruction",
+        "choice": "TransferInstruction_Accept"
+      },
+      "visibleTo": ["registry", "holder"],
+      "next": ["burned"]
+    },
+    {
+      "id": "burned",
+      "title": "Burned",
+      "summary": "The DEMO is gone: the holder holds only any change, and the supply shrank by the amount.",
+      "outcome": "success"
+    },
+    {
+      "id": "rejected",
+      "title": "Rejected",
+      "summary": "The registry refused the burn, and the locked holdings are the holder's again.",
+      "outcome": "other",
+      "reachedBy": [
+        {
+          "actor": "registry",
+          "exercise": {
+            "interface": "#splice-api-token-transfer-instruction-v2:Splice.Api.Token.TransferInstructionV2:TransferInstruction",
+            "choice": "TransferInstruction_Reject"
+          }
+        }
+      ]
+    },
+    {
+      "id": "withdrawn",
+      "title": "Withdrawn",
+      "summary": "The holder took the request back before the registry answered, and the locked holdings are the holder's again.",
+      "outcome": "other",
+      "reachedBy": [
+        {
+          "actor": "holder",
+          "exercise": {
+            "interface": "#splice-api-token-transfer-instruction-v2:Splice.Api.Token.TransferInstructionV2:TransferInstruction",
+            "choice": "TransferInstruction_Withdraw"
+          }
+        }
+      ]
+    }
+  ]
+}

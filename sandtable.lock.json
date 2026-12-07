@@ -21,7 +21,7 @@
   "appSpecs": {
     "registry": {
       "source": "registry/sandtable.app.json",
-      "sha256": "73d98b0fd212e4716bf55567b51c6fbc55fd044892f557831910630b6b8ddf83"
+      "sha256": "03b2481d455ee65a6d51712620959e7457daa46d58dcc73e488dd4014fe5f9ef"
     },
     "wallet-a": {
       "source": "wallet-a/sandtable.app.json",

@@ -2,6 +2,7 @@
   "name": "token-example",
   "version": "0.1.0",
   "private": true,
+  "license": "Apache-2.0",
   "description": "A token registry and two wallet providers on a local Canton network with Sandtable: OpenZeppelin's CIP-112 token, issued by one app and held in two others.",
   "type": "module",
   "engines": {

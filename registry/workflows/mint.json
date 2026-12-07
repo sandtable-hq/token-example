@@ -1,0 +1,72 @@
+{
+  "apiVersion": "sandtable-workflow/v1",
+  "id": "mint",
+  "title": "Mint DEMO",
+  "summary": "The registry offers newly minted DEMO to a holder, as a transfer from the token standard's mint account, and the holder accepts it, rejects it, or the registry withdraws the offer.",
+  "roles": [
+    { "id": "registry", "title": "Registry", "party": "registry-admin" },
+    { "id": "holder", "title": "Holder" }
+  ],
+  "steps": [
+    {
+      "id": "offer",
+      "title": "Registry offers a mint",
+      "summary": "The registry admin exercises TokenRules_OfferMint on its rules contract. It creates a pending transfer instruction from the mint account to the holder, which nothing funds until it is accepted.",
+      "actor": "registry",
+      "exercise": {
+        "template": "#openzeppelin-token-cip112-v1:OpenZeppelin.Token.Cip112.V1.Registry:TokenRules",
+        "choice": "TokenRules_OfferMint"
+      },
+      "visibleTo": ["registry", "holder"],
+      "next": ["accept", "rejected", "withdrawn"]
+    },
+    {
+      "id": "accept",
+      "title": "Holder accepts",
+      "summary": "The holder's wallet accepts the offer from its own validator. No funding is locked for a mint, so nothing is disclosed, and the holder gets a new holding of the amount.",
+      "actor": "holder",
+      "exercise": {
+        "interface": "#splice-api-token-transfer-instruction-v2:Splice.Api.Token.TransferInstructionV2:TransferInstruction",
+        "choice": "TransferInstruction_Accept"
+      },
+      "visibleTo": ["holder", "registry"],
+      "next": ["minted"]
+    },
+    {
+      "id": "minted",
+      "title": "Minted",
+      "summary": "The holder holds the new DEMO, and the supply grew by the amount.",
+      "outcome": "success"
+    },
+    {
+      "id": "rejected",
+      "title": "Rejected",
+      "summary": "The holder refused the offer, and nothing was minted.",
+      "outcome": "other",
+      "reachedBy": [
+        {
+          "actor": "holder",
+          "exercise": {
+            "interface": "#splice-api-token-transfer-instruction-v2:Splice.Api.Token.TransferInstructionV2:TransferInstruction",
+            "choice": "TransferInstruction_Reject"
+          }
+        }
+      ]
+    },
+    {
+      "id": "withdrawn",
+      "title": "Withdrawn",
+      "summary": "The registry took the offer back before the holder answered, and nothing was minted.",
+      "outcome": "other",
+      "reachedBy": [
+        {
+          "actor": "registry",
+          "exercise": {
+            "interface": "#splice-api-token-transfer-instruction-v2:Splice.Api.Token.TransferInstructionV2:TransferInstruction",
+            "choice": "TransferInstruction_Withdraw"
+          }
+        }
+      ]
+    }
+  ]
+}
